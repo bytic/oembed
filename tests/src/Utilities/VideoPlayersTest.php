@@ -8,6 +8,8 @@ use ByTIC\Oembed\Oembed;
 use ByTIC\Oembed\Utilities\VideoPlayers;
 use Embed\OEmbed as EmbedAdapter;
 use Mockery as m;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Psr16Cache;
 
 /**
  * Class VideoPlayersTest
@@ -18,14 +20,17 @@ class VideoPlayersTest extends AbstractTest
     protected function setUp(): void
     {
         parent::setUp();
+        Oembed::configure(['cache' => new Psr16Cache(new ArrayAdapter())]);
 
         $video = m::mock(EmbedAdapter::class);
-        $video->shouldReceive('get')->with('type')->andReturn('video');
-        $video->shouldReceive('get')->with('html')->andReturn(
-            '<iframe src="https://www.youtube.com/embed/Yq7Eh6JTKIg"></iframe>'
-        );
+        $video->shouldReceive('all')->andReturn([
+            'type' => 'video',
+            'html' => '<iframe src="https://www.youtube.com/embed/Yq7Eh6JTKIg"></iframe>',
+        ]);
+        $video->shouldReceive('getEndpoint')->andReturnNull();
         $nonVideo = m::mock(EmbedAdapter::class);
-        $nonVideo->shouldReceive('get')->with('type')->andReturn('link');
+        $nonVideo->shouldReceive('all')->andReturn(['type' => 'link']);
+        $nonVideo->shouldReceive('getEndpoint')->andReturnNull();
 
         $embedLibrary = m::mock(EmbedManager::class)->makePartial();
         $embedLibrary->shouldReceive('create')->andReturnUsing(

@@ -2,7 +2,9 @@
 
 namespace ByTIC\Oembed\Http;
 
+use ByTIC\Oembed\Exception\OembedFetchException;
 use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\UriInterface;
 
 /**
@@ -11,6 +13,15 @@ use Psr\Http\Message\UriInterface;
  */
 class Crawler extends \Embed\Http\Crawler
 {
+    public function sendRequest(RequestInterface $request): ResponseInterface
+    {
+        $response = parent::sendRequest($request);
+        if ($response->getStatusCode() >= 400) {
+            throw new OembedFetchException('oEmbed HTTP request failed with status ' . $response->getStatusCode() . '.');
+        }
+        return $response;
+    }
+
     /**
      * @inheritDoc
      */
