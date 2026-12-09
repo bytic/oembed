@@ -2,8 +2,11 @@
 
 namespace ByTIC\Oembed;
 
-use Embed\Embed as EmbedLibrary;
 use ByTIC\Oembed\Http\Crawler;
+use Embed\Embed as EmbedLibrary;
+use Embed\Http\CurlClient;
+use Embed\OEmbed;
+use Psr\Http\Client\ClientInterface;
 
 /**
  * Class EmbedManager
@@ -12,26 +15,34 @@ use ByTIC\Oembed\Http\Crawler;
 class EmbedManager
 {
     /**
-     * @param $url
-     * @param array|null $config
-     * @return \Embed\OEmbed
+     * @param array<string, mixed> $config
      */
-    public static function create($url, array $config = [])
-    {
-        return static::createEmbedLibrary($url, $config);
+    public static function create(
+        string $url,
+        array $config = [],
+        ?ClientInterface $client = null,
+        array $httpOptions = []
+    ): OEmbed {
+        return static::createEmbedLibrary($url, $config, $client, $httpOptions);
     }
 
     /**
-     * @param $url
-     * @param array|null $config
-     * @return \Embed\OEmbed
+     * @param array<string, mixed> $config
      */
-    public static function createEmbedLibrary($url, array $config = []): \Embed\OEmbed
-    {
-        $crawler = new Crawler();
+    public static function createEmbedLibrary(
+        string $url,
+        array $config = [],
+        ?ClientInterface $client = null,
+        array $httpOptions = []
+    ): OEmbed {
+        if ($client === null) {
+            $client = new CurlClient();
+            $client->setSettings($httpOptions);
+        }
+        $crawler = new Crawler($client);
         $embed = new EmbedLibrary($crawler);
+        $embed->setSettings($config);
         $result = $embed->get($url);
-        $result->setSettings($config);
         return $result->getOEmbed();
     }
 }
