@@ -26,11 +26,21 @@ class Crawler extends \Embed\Http\Crawler
      */
     protected function checkForYoutube($uri)
     {
-        if (is_string($uri) && strpos('http://www.youtube', $uri) === 0) {
-            return str_replace('http://www.youtube', 'https://www.youtube', $uri);
+        if (is_string($uri)) {
+            $parts = parse_url($uri);
+            if (
+                is_array($parts)
+                && strtolower($parts['scheme'] ?? '') === 'http'
+                && strtolower($parts['host'] ?? '') === 'www.youtube.com'
+            ) {
+                return substr_replace($uri, 'https', 0, 4);
+            }
         }
         if ($uri instanceof UriInterface) {
-            if ($uri->getScheme() == 'http' && $uri->getHost() == 'www.youtube.com') {
+            if (
+                strtolower($uri->getScheme()) === 'http'
+                && strcasecmp($uri->getHost(), 'www.youtube.com') === 0
+            ) {
                 return $uri->withScheme('https');
             }
         }

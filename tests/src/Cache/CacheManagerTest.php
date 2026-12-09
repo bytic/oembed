@@ -4,6 +4,7 @@ namespace ByTIC\Oembed\Tests\Cache;
 
 use ByTIC\Oembed\Cache\CacheManager;
 use ByTIC\Oembed\Tests\AbstractTest;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Class CacheManagerTest
@@ -11,23 +12,35 @@ use ByTIC\Oembed\Tests\AbstractTest;
  */
 class CacheManagerTest extends AbstractTest
 {
-    /**
-     * @dataProvider data_get_set
-     */
-    public function test_get_set($url, $options)
+    #[DataProvider('provideCacheCases')]
+    public function testGetSet(string $url, ?array $options): void
     {
-        CacheManager::setPath(TEST_FIXTURE_PATH . '/cache');
-
-        self::assertFalse(CacheManager::has($url, $options));
         $data = serialize([$url, $options]);
-        CacheManager::set($data, $url, $options);
+        $manager = new CacheManager();
+        $callbackCalled = false;
 
-        self::assertTrue(CacheManager::has($url, $options));
-        self::assertSame($data, CacheManager::get($url, $options));
-        CacheManager::setPath(TEST_FIXTURE_PATH . '/cache');
+        self::assertSame(
+            $data,
+            $manager->getOrSet($url, $options, static function () use ($data, &$callbackCalled) {
+                $callbackCalled = true;
+                return $data;
+            })
+        );
+        self::assertTrue($callbackCalled);
+        self::assertSame($data, $manager->get($url, $options));
+
+        $callbackCalled = false;
+        self::assertSame(
+            $data,
+            $manager->getOrSet($url, $options, static function () use (&$callbackCalled) {
+                $callbackCalled = true;
+                return 'unexpected';
+            })
+        );
+        self::assertFalse($callbackCalled);
     }
 
-    public function data_get_set()
+    public static function provideCacheCases(): array
     {
         return [
             ['https://vimeo.com/331290131', ['']],

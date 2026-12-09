@@ -1,6 +1,12 @@
 {
   "name": "bytic/oembed",
-  "description": "A Oembed consumer wrapper",
+  "description": "An oEmbed consumer wrapper",
+  "type": "library",
+  "license": "MIT",
+  "keywords": [
+    "oembed",
+    "embed"
+  ],
   "authors": [
     {
       "name": "Gabriel Solomon",
@@ -14,19 +20,22 @@
   },
   "autoload-dev": {
     "psr-4": {
-      "ByTIC\\Oembed\\Tests\\": "tests/src"
+      "ByTIC\\Oembed\\Tests\\": "tests/src/"
     }
   },
   "require": {
-    "php": "^7.4|^8.0",
+    "php": "^8.4.1",
     "ext-dom": "*",
     "ext-libxml": "*",
-    "embed/embed": "^4.0"
+    "bytic/cache": "^2.0",
+    "embed/embed": "^4.6"
   },
   "require-dev": {
-    "nyholm/psr7": "^1.2",
-    "bytic/cache": "^0.9|^1.0|^2.0",
-    "phpunit/phpunit": "^7.2|^8.0|^9.0",
-    "mockery/mockery": "^1.1"
+    "mockery/mockery": "^1.6",
+    "nyholm/psr7": "^1.8",
+    "phpunit/phpunit": "^13.4"
+  },
+  "scripts": {
+    "test": "phpunit"
   }
 }
